@@ -1,11 +1,12 @@
 import type { NextFunction, Request, Response } from "express";
+import { findUserById } from "../repositories/user.repository.js";
 import { verifyToken, type JwtPayload } from "../utils/jwt.js";
 
 export interface AuthenticatedRequest extends Request {
   user?: JwtPayload;
 }
 
-export function authenticate(
+export async function authenticate(
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction,
@@ -30,8 +31,19 @@ export function authenticate(
 
   try {
     const payload = verifyToken(token);
+    const user = await findUserById(payload.userId);
 
-    req.user = payload;
+    if (!user || !user.isActive) {
+      return res.status(403).json({
+        success: false,
+        message: "Account is inactive or no longer exists",
+      });
+    }
+
+    req.user = {
+      userId: user.id,
+      role: user.role,
+    };
 
     next();
   } catch {

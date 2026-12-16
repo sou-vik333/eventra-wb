@@ -33,7 +33,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'b1099f120e8e50ddda7e6d4638ea884997a5a6fd29a663967d39f7378440c448'>;
+  StorageHashBase<'672a96d6d1e2f70b6327334879fe834eda41d4ab9052b7fbd4f90eb7b264a4ee'>;
 export type ExecutionHash =
   ExecutionHashBase<'2f2343e808266ef314d06b932698dad49a700903e8a581d2c6d13bd81ef48e5d'>;
 export type ProfileHash =
@@ -284,7 +284,10 @@ export type FieldOutputTypes = {
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly eventId: CodecTypes['pg/int4@1']['output'];
       readonly vendorId: CodecTypes['pg/int4@1']['output'];
-      readonly serviceId: CodecTypes['pg/int4@1']['output'];
+      readonly serviceId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly packageId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly packageNameSnapshot: CodecTypes['pg/text@1']['output'] | null;
+      readonly packageServicesSnapshot: CodecTypes['pg/text@1']['output'] | null;
       readonly status:
         | 'PENDING'
         | 'ACCEPTED'
@@ -595,7 +598,10 @@ export type FieldInputTypes = {
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly eventId: CodecTypes['pg/int4@1']['input'];
       readonly vendorId: CodecTypes['pg/int4@1']['input'];
-      readonly serviceId: CodecTypes['pg/int4@1']['input'];
+      readonly serviceId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly packageId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly packageNameSnapshot: CodecTypes['pg/text@1']['input'] | null;
+      readonly packageServicesSnapshot: CodecTypes['pg/text@1']['input'] | null;
       readonly status:
         | 'PENDING'
         | 'ACCEPTED'
@@ -910,8 +916,11 @@ export type StorageColumnTypes = {
       readonly eventId: CodecTypes['pg/int4@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly notes: CodecTypes['pg/text@1']['output'] | null;
+      readonly packageId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly packageNameSnapshot: CodecTypes['pg/text@1']['output'] | null;
+      readonly packageServicesSnapshot: CodecTypes['pg/text@1']['output'] | null;
       readonly quantity: CodecTypes['pg/int4@1']['output'];
-      readonly serviceId: CodecTypes['pg/int4@1']['output'];
+      readonly serviceId: CodecTypes['pg/int4@1']['output'] | null;
       readonly startTime: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly status:
         | 'PENDING'
@@ -1221,8 +1230,11 @@ export type StorageColumnInputTypes = {
       readonly eventId: CodecTypes['pg/int4@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly notes: CodecTypes['pg/text@1']['input'] | null;
+      readonly packageId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly packageNameSnapshot: CodecTypes['pg/text@1']['input'] | null;
+      readonly packageServicesSnapshot: CodecTypes['pg/text@1']['input'] | null;
       readonly quantity: CodecTypes['pg/int4@1']['input'];
-      readonly serviceId: CodecTypes['pg/int4@1']['input'];
+      readonly serviceId: CodecTypes['pg/int4@1']['input'] | null;
       readonly startTime: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly status:
         | 'PENDING'
@@ -1919,7 +1931,22 @@ type ContractBase = Omit<
                 readonly serviceId: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
+                };
+                readonly packageId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly packageNameSnapshot: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly packageServicesSnapshot: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
                 readonly status: {
                   readonly nativeType: 'text';
@@ -2004,6 +2031,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'booking_packageId_idx_51f866f4';
+                  readonly prefix: 'booking_packageId_idx';
+                  readonly columns: readonly ['packageId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'booking_status_idx_e98638ab';
                   readonly prefix: 'booking_status_idx';
                   readonly columns: readonly ['status'];
@@ -2050,6 +2083,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'service';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'booking';
+                    readonly columns: readonly ['packageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'package';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3618,18 +3663,12 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['gatewayId'] }];
               indexes: readonly [
                 {
                   readonly name: 'transaction_paymentId_idx_b2fe9a10';
                   readonly prefix: 'transaction_paymentId_idx';
                   readonly columns: readonly ['paymentId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'transaction_gatewayId_idx_46db4610';
-                  readonly prefix: 'transaction_gatewayId_idx';
-                  readonly columns: readonly ['gatewayId'];
                   readonly unique: false;
                 },
                 {
@@ -4581,8 +4620,20 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly serviceId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly packageId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly packageNameSnapshot: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly packageServicesSnapshot: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly status: {
                 readonly nullable: false;
@@ -4655,6 +4706,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly package: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Package';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['packageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly payment: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -4719,6 +4781,9 @@ type ContractBase = Omit<
                 readonly eventId: { readonly column: 'eventId' };
                 readonly vendorId: { readonly column: 'vendorId' };
                 readonly serviceId: { readonly column: 'serviceId' };
+                readonly packageId: { readonly column: 'packageId' };
+                readonly packageNameSnapshot: { readonly column: 'packageNameSnapshot' };
+                readonly packageServicesSnapshot: { readonly column: 'packageServicesSnapshot' };
                 readonly status: { readonly column: 'status' };
                 readonly bookingDate: { readonly column: 'bookingDate' };
                 readonly eventDate: { readonly column: 'eventDate' };
@@ -5453,6 +5518,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly bookings: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Booking';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['packageId'];
+                };
+              };
               readonly services: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;

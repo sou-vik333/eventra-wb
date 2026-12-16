@@ -2,48 +2,61 @@ import { Temporal } from "@js-temporal/polyfill";
 
 import { db } from "../prisma/db.js";
 
-const Payment = db.orm.public.Payment;
-
-const Transaction = db.orm.public.Transaction;
-
-export async function findPaymentById(id: number) {
-  return Payment.first({ id });
+export async function findPaymentById(
+  id: number,
+  ormClient: typeof db.orm = db.orm,
+) {
+  return ormClient.public.Payment.first({ id });
 }
 
 export async function findPaymentByBookingId(
   bookingId: number,
+  ormClient: typeof db.orm = db.orm,
 ) {
-  return Payment.first({ bookingId });
+  return ormClient.public.Payment.first({ bookingId });
 }
 
 export async function findPaymentByRazorpayOrderId(
   razorpayOrderId: string,
+  ormClient: typeof db.orm = db.orm,
 ) {
-  return Payment.first({
+  return ormClient.public.Payment.first({
     razorpayOrderId,
   });
 }
 
-export async function createPayment(data: {
-  bookingId: number;
-  amount: number;
-  status?:
-    | "PENDING"
-    | "PROCESSING"
-    | "SUCCESS"
-    | "FAILED"
-    | "REFUNDED";
-  method?:
-    | "RAZORPAY"
-    | "CARD"
-    | "UPI"
-    | "NET_BANKING"
-    | "OTHER"
-    | null;
-  transactionId?: string | null;
-  razorpayOrderId?: string | null;
-}) {
-  return Payment.create({
+export async function findTransactionByGatewayId(
+  gatewayId: string,
+  ormClient: typeof db.orm = db.orm,
+) {
+  return ormClient.public.Transaction.first({
+    gatewayId,
+  });
+}
+
+export async function createPayment(
+  data: {
+    bookingId: number;
+    amount: number;
+    status?:
+      | "PENDING"
+      | "PROCESSING"
+      | "SUCCESS"
+      | "FAILED"
+      | "REFUNDED";
+    method?:
+      | "RAZORPAY"
+      | "CARD"
+      | "UPI"
+      | "NET_BANKING"
+      | "OTHER"
+      | null;
+    transactionId?: string | null;
+    razorpayOrderId?: string | null;
+  },
+  ormClient: typeof db.orm = db.orm,
+) {
+  return ormClient.public.Payment.create({
     bookingId: data.bookingId,
     amount: data.amount.toString(),
     status: data.status ?? "PENDING",
@@ -74,8 +87,9 @@ export async function updatePayment(
     razorpayOrderId?: string | null;
     paidAt?: Date | null;
   },
+  ormClient: typeof db.orm = db.orm,
 ) {
-  return Payment.where({ id }).update({
+  return ormClient.public.Payment.where({ id }).update({
     ...(data.status !== undefined && {
       status: data.status,
     }),
@@ -98,20 +112,23 @@ export async function updatePayment(
   });
 }
 
-export async function createTransaction(data: {
-  paymentId: number;
-  gateway: string;
-  gatewayId?: string | null;
-  amount: number;
-  status?:
-    | "PENDING"
-    | "PROCESSING"
-    | "SUCCESS"
-    | "FAILED"
-    | "REFUNDED";
-  metadata?: string | null;
-}) {
-  return Transaction.create({
+export async function createTransaction(
+  data: {
+    paymentId: number;
+    gateway: string;
+    gatewayId?: string | null;
+    amount: number;
+    status?:
+      | "PENDING"
+      | "PROCESSING"
+      | "SUCCESS"
+      | "FAILED"
+      | "REFUNDED";
+    metadata?: string | null;
+  },
+  ormClient: typeof db.orm = db.orm,
+) {
+  return ormClient.public.Transaction.create({
     paymentId: data.paymentId,
     gateway: data.gateway,
     gatewayId: data.gatewayId ?? null,
@@ -123,8 +140,11 @@ export async function createTransaction(data: {
 
 export async function getTransactionsByPaymentId(
   paymentId: number,
+  ormClient: typeof db.orm = db.orm,
 ) {
-  return Transaction.where({ paymentId }).all();
+  return ormClient.public.Transaction.where({
+    paymentId,
+  }).all();
 }
 
 export async function updateTransactionStatus(
@@ -139,8 +159,9 @@ export async function updateTransactionStatus(
     gatewayId?: string | null;
     metadata?: string | null;
   },
+  ormClient: typeof db.orm = db.orm,
 ) {
-  return Transaction.where({ id }).update({
+  return ormClient.public.Transaction.where({ id }).update({
     ...(data.status !== undefined && {
       status: data.status,
     }),

@@ -558,35 +558,45 @@ function EventDetailsPage() {
 
         <div className="mt-6 rounded-2xl border border-purple-100 bg-purple-50 p-6 sm:p-8">
           <h2 className="text-xl font-bold text-gray-900">
-            Event Planning
+            Event Planning Tools
           </h2>
 
           <p className="mt-2 text-sm leading-6 text-gray-600">
-            More event planning tools will be
-            added here as we continue building
-            Eventra WB.
+            Generate an INR budget breakdown, vendor matches, and checklist tasks for this event.
           </p>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-lg bg-white p-4">
-              <p className="font-medium text-gray-900">
-                AI Planner
+            <button
+              type="button"
+              onClick={() =>
+                navigate(`/ai-planner?eventId=${event.id}`)
+              }
+              className="rounded-lg border border-purple-200 bg-white p-4 text-left transition hover:border-purple-400 hover:shadow-sm"
+            >
+              <p className="font-semibold text-purple-700">
+                AI Event Planner →
               </p>
 
-              <p className="mt-1 text-xs text-gray-500">
-                Coming soon
+              <p className="mt-1 text-xs text-gray-600">
+                Build a customized West Bengal event plan & import tasks
               </p>
-            </div>
+            </button>
 
-            <div className="rounded-lg bg-white p-4">
-              <p className="font-medium text-gray-900">
-                Vendor Recommendations
+            <button
+              type="button"
+              onClick={() =>
+                navigate(`/services?eventId=${event.id}`)
+              }
+              className="rounded-lg border border-purple-200 bg-white p-4 text-left transition hover:border-purple-400 hover:shadow-sm"
+            >
+              <p className="font-semibold text-purple-700">
+                Browse Services & Vendors →
               </p>
 
-              <p className="mt-1 text-xs text-gray-500">
-                Coming soon
+              <p className="mt-1 text-xs text-gray-600">
+                Explore catering, decor, venues, and photography
               </p>
-            </div>
+            </button>
           </div>
         </div>
       </div>

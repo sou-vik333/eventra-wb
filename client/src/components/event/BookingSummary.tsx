@@ -1,3 +1,4 @@
+
 import {
   useEffect,
   useState,
@@ -28,8 +29,12 @@ type Booking = {
   id: number;
   eventId: number;
   vendorId: number;
-  serviceId: number;
+  serviceId: number | null;
+  packageId: number | null;
+  packageNameSnapshot: string | null;
+  packageServicesSnapshot: string | null;
   totalAmount: number | string;
+  quantity: number;
   status: string;
   createdAt: string;
   updatedAt: string;
@@ -113,25 +118,30 @@ function BookingSummary({
 
         setBookings(bookingList);
 
+        const serviceBookings = bookingList.filter(
+          (booking: Booking) =>
+            booking.serviceId !== null,
+        );
+
         const serviceResults =
           await Promise.all(
-            bookingList.map(
+            serviceBookings.map(
               async (booking: Booking) => {
                 try {
                   const serviceResponse =
                     await getServiceById(
-                      booking.serviceId,
+                      booking.serviceId!,
                     );
 
                   return {
-                    id: booking.serviceId,
+                    id: booking.serviceId!,
                     service:
                       serviceResponse?.data?.service ??
                       null,
                   };
                 } catch {
                   return {
-                    id: booking.serviceId,
+                    id: booking.serviceId!,
                     service: null,
                   };
                 }
@@ -143,19 +153,14 @@ function BookingSummary({
           return;
         }
 
-        const serviceMap: Record<
-          number,
-          Service
-        > = {};
+        const serviceMap: Record<number, Service> = {};
 
-        serviceResults.forEach(
-          (result) => {
-            if (result.service) {
-              serviceMap[result.id] =
-                result.service;
-            }
-          },
-        );
+        serviceResults.forEach((result) => {
+          if (result.service) {
+            serviceMap[result.id] =
+              result.service;
+          }
+        });
 
         setServices(serviceMap);
 
@@ -174,9 +179,7 @@ function BookingSummary({
               async (vendorId) => {
                 try {
                   const vendorResponse =
-                    await getVendorById(
-                      vendorId,
-                    );
+                    await getVendorById(vendorId);
 
                   return {
                     id: vendorId,
@@ -198,19 +201,14 @@ function BookingSummary({
           return;
         }
 
-        const vendorMap: Record<
-          number,
-          Vendor
-        > = {};
+        const vendorMap: Record<number, Vendor> = {};
 
-        vendorResults.forEach(
-          (result) => {
-            if (result.vendor) {
-              vendorMap[result.id] =
-                result.vendor;
-            }
-          },
-        );
+        vendorResults.forEach((result) => {
+          if (result.vendor) {
+            vendorMap[result.id] =
+              result.vendor;
+          }
+        });
 
         setVendors(vendorMap);
 
@@ -244,19 +242,14 @@ function BookingSummary({
           return;
         }
 
-        const paymentMap: Record<
-          number,
-          Payment
-        > = {};
+        const paymentMap: Record<number, Payment> = {};
 
-        paymentResults.forEach(
-          (result) => {
-            if (result.payment) {
-              paymentMap[result.id] =
-                result.payment;
-            }
-          },
-        );
+        paymentResults.forEach((result) => {
+          if (result.payment) {
+            paymentMap[result.id] =
+              result.payment;
+          }
+        });
 
         setPayments(paymentMap);
       } catch {
@@ -268,9 +261,7 @@ function BookingSummary({
         setServices({});
         setVendors({});
         setPayments({});
-        setError(
-          "Unable to load bookings",
-        );
+        setError("Unable to load bookings");
       } finally {
         if (active) {
           setLoading(false);
@@ -334,9 +325,7 @@ function BookingSummary({
       if (paymentError instanceof Error) {
         setError(paymentError.message);
       } else {
-        setError(
-          "Unable to start payment",
-        );
+        setError("Unable to start payment");
       }
     } finally {
       setProcessingBookingId(null);
@@ -380,7 +369,7 @@ function BookingSummary({
           </h2>
 
           <p className="mt-1 text-sm text-slate-500">
-            Services booked for this event
+            Services and packages booked for this event
           </p>
         </div>
 
@@ -402,14 +391,16 @@ function BookingSummary({
           </p>
 
           <p className="mt-1 text-sm text-slate-500">
-            Your booked services will appear here.
+            Your booked services and packages will appear here.
           </p>
         </div>
       ) : (
         <div className="mt-5 space-y-3">
           {bookings.map((booking) => {
             const service =
-              services[booking.serviceId];
+              booking.serviceId !== null
+                ? services[booking.serviceId]
+                : null;
 
             const vendor =
               vendors[booking.vendorId];
@@ -418,8 +409,17 @@ function BookingSummary({
               payments[booking.id];
 
             const isProcessing =
-              processingBookingId ===
-              booking.id;
+              processingBookingId === booking.id;
+
+            const isPackageBooking =
+              booking.packageId !== null;
+
+            const bookingName =
+              isPackageBooking
+                ? booking.packageNameSnapshot ||
+                  `Package #${booking.packageId}`
+                : service?.name ||
+                  `Service #${booking.serviceId}`;
 
             return (
               <div
@@ -433,9 +433,13 @@ function BookingSummary({
                     </p>
 
                     <p className="mt-1 text-base font-semibold text-gray-900">
-                      {service
-                        ? service.name
-                        : `Service #${booking.serviceId}`}
+                      {bookingName}
+                    </p>
+
+                    <p className="mt-1 text-xs font-medium text-purple-600">
+                      {isPackageBooking
+                        ? "Package Booking"
+                        : "Individual Service Booking"}
                     </p>
 
                     <p className="mt-1 text-sm text-slate-500">
@@ -454,7 +458,7 @@ function BookingSummary({
                     </p>
 
                     <span className="mt-1 inline-block rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-                      {booking.status}
+                      {booking.status.replaceAll("_", " ")}
                     </span>
                   </div>
                 </div>
@@ -464,9 +468,7 @@ function BookingSummary({
                     <button
                       type="button"
                       onClick={() =>
-                        handleProceedToPayment(
-                          booking,
-                        )
+                        handleProceedToPayment(booking)
                       }
                       disabled={isProcessing}
                       className="w-full rounded-lg bg-purple-600 px-5 py-3 font-medium text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
@@ -478,8 +480,7 @@ function BookingSummary({
                   </div>
                 )}
 
-                {booking.status ===
-                  "PAYMENT_PENDING" &&
+                {booking.status === "PAYMENT_PENDING" &&
                   payment && (
                     <div className="mt-4 border-t border-slate-100 pt-4">
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -501,23 +502,16 @@ function BookingSummary({
                       <div className="mt-4">
                         <RazorpayPaymentButton
                           paymentId={payment.id}
-                          amount={Number(
-                            payment.amount,
-                          )}
+                          amount={Number(payment.amount)}
                           name="Eventra WB"
-                          description={
-                            service
-                              ? service.name
-                              : "Eventra WB Event Service Booking"
-                          }
+                          description={bookingName}
                         />
                       </div>
                     </div>
                   )}
 
                 {payment &&
-                  booking.status !==
-                    "PAYMENT_PENDING" && (
+                  booking.status !== "PAYMENT_PENDING" && (
                     <div className="mt-4 border-t border-slate-100 pt-4">
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                         <div>
@@ -546,12 +540,9 @@ function BookingSummary({
                     </div>
                   )}
 
-                {booking.status ===
-                  "COMPLETED" && (
+                {booking.status === "COMPLETED" && (
                   <div className="mt-4 border-t border-slate-100 pt-4">
-                    <ReviewForm
-                      bookingId={booking.id}
-                    />
+                    <ReviewForm bookingId={booking.id} />
                   </div>
                 )}
               </div>

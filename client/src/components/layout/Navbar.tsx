@@ -20,7 +20,6 @@ function Navbar() {
   const navigate = useNavigate();
 
   const token = localStorage.getItem("token");
-
   const storedUser = localStorage.getItem("user");
 
   let user: User | null = null;
@@ -34,7 +33,6 @@ function Navbar() {
   }
 
   const isAuthenticated = Boolean(token && user);
-
   const isCustomer = user?.role === "CUSTOMER";
   const isVendor = user?.role === "VENDOR";
   const isAdmin = user?.role === "ADMIN";
@@ -83,7 +81,7 @@ function Navbar() {
           {isCustomer && (
             <>
               <Link
-                to="/vendors"
+                to="/services"
                 className="text-sm font-medium text-slate-700 transition hover:text-purple-600"
               >
                 Find Services
@@ -101,6 +99,13 @@ function Navbar() {
                 className="text-sm font-medium text-slate-700 transition hover:text-purple-600"
               >
                 My Events
+              </Link>
+
+              <Link
+                to="/bookings"
+                className="text-sm font-medium text-slate-700 transition hover:text-purple-600"
+              >
+                My Bookings
               </Link>
             </>
           )}
@@ -145,9 +150,12 @@ function Navbar() {
           )}
 
           {isAdmin && (
-            <span className="text-sm font-medium text-slate-700">
-              Admin
-            </span>
+            <Link
+              to="/admin"
+              className="text-sm font-medium text-slate-700 transition hover:text-purple-600"
+            >
+              Admin Control
+            </Link>
           )}
         </nav>
 
@@ -250,7 +258,7 @@ function Navbar() {
             {isCustomer && (
               <>
                 <Link
-                  to="/vendors"
+                  to="/services"
                   onClick={closeMenu}
                   className="rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
                 >
@@ -271,6 +279,14 @@ function Navbar() {
                   className="rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
                 >
                   My Events
+                </Link>
+
+                <Link
+                  to="/bookings"
+                  onClick={closeMenu}
+                  className="rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  My Bookings
                 </Link>
               </>
             )}
@@ -320,9 +336,13 @@ function Navbar() {
             )}
 
             {isAdmin && (
-              <div className="rounded-lg px-3 py-3 text-sm font-medium text-slate-700">
-                Admin
-              </div>
+              <Link
+                to="/admin"
+                onClick={closeMenu}
+                className="rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                Admin Control
+              </Link>
             )}
 
             <div className="mt-3 border-t border-slate-200 pt-3">

@@ -1103,6 +1103,27 @@
                   "kind": "scalar"
                 }
               },
+              "packageId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "packageNameSnapshot": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "packageServicesSnapshot": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "quantity": {
                 "nullable": false,
                 "type": {
@@ -1111,7 +1132,7 @@
                 }
               },
               "serviceId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
@@ -1172,6 +1193,21 @@
                 },
                 "to": {
                   "model": "Event",
+                  "namespace": "public"
+                }
+              },
+              "package": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "packageId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Package",
                   "namespace": "public"
                 }
               },
@@ -1273,6 +1309,15 @@
                 },
                 "notes": {
                   "column": "notes"
+                },
+                "packageId": {
+                  "column": "packageId"
+                },
+                "packageNameSnapshot": {
+                  "column": "packageNameSnapshot"
+                },
+                "packageServicesSnapshot": {
+                  "column": "packageServicesSnapshot"
                 },
                 "quantity": {
                   "column": "quantity"
@@ -2467,6 +2512,21 @@
               }
             },
             "relations": {
+              "bookings": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "packageId"
+                  ]
+                },
+                "to": {
+                  "model": "Booking",
+                  "namespace": "public"
+                }
+              },
               "services": {
                 "cardinality": "1:N",
                 "on": {
@@ -4899,6 +4959,21 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "packageId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "packageNameSnapshot": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "packageServicesSnapshot": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "quantity": {
                   "codecId": "pg/int4@1",
                   "default": {
@@ -4911,7 +4986,7 @@
                 "serviceId": {
                   "codecId": "pg/int4@1",
                   "nativeType": "int4",
-                  "nullable": false
+                  "nullable": true
                 },
                 "startTime": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -4997,6 +5072,22 @@
                     "namespaceId": "public",
                     "tableName": "service"
                   }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "packageId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "booking"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "package"
+                  }
                 }
               ],
               "indexes": [
@@ -5014,6 +5105,14 @@
                   ],
                   "name": "booking_eventId_idx_6a266d47",
                   "prefix": "booking_eventId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "packageId"
+                  ],
+                  "name": "booking_packageId_idx_51f866f4",
+                  "prefix": "booking_packageId_idx",
                   "unique": false
                 },
                 {
@@ -7166,14 +7265,6 @@
               "indexes": [
                 {
                   "columns": [
-                    "gatewayId"
-                  ],
-                  "name": "transaction_gatewayId_idx_46db4610",
-                  "prefix": "transaction_gatewayId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
                     "paymentId"
                   ],
                   "name": "transaction_paymentId_idx_b2fe9a10",
@@ -7194,7 +7285,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "gatewayId"
+                  ]
+                }
+              ]
             },
             "user": {
               "checks": [
@@ -7929,7 +8026,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b1099f120e8e50ddda7e6d4638ea884997a5a6fd29a663967d39f7378440c448"
+    "storageHash": "672a96d6d1e2f70b6327334879fe834eda41d4ab9052b7fbd4f90eb7b264a4ee"
   },
   "execution": {
     "executionHash": "2f2343e808266ef314d06b932698dad49a700903e8a581d2c6d13bd81ef48e5d",

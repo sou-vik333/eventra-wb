@@ -5,9 +5,11 @@ import {
   createCustomerBooking,
   getCustomerBooking,
   getCustomerEventBookings,
+  getCustomerBookings,
   getVendorBookings,
   updateVendorBookingStatus,
   moveBookingToPaymentPending,
+  cancelCustomerBooking,
 } from "../services/booking.service.js";
 
 import {
@@ -70,10 +72,7 @@ export async function getBookingController(
 
     const bookingId = Number(req.params.id);
 
-    if (
-      !Number.isInteger(bookingId) ||
-      bookingId <= 0
-    ) {
+    if (!Number.isInteger(bookingId) || bookingId <= 0) {
       return res.status(400).json({
         success: false,
         message: "Invalid booking ID",
@@ -120,21 +119,17 @@ export async function getEventBookingsController(
 
     const eventId = Number(req.params.eventId);
 
-    if (
-      !Number.isInteger(eventId) ||
-      eventId <= 0
-    ) {
+    if (!Number.isInteger(eventId) || eventId <= 0) {
       return res.status(400).json({
         success: false,
         message: "Invalid event ID",
       });
     }
 
-    const bookings =
-      await getCustomerEventBookings(
-        eventId,
-        req.user.userId,
-      );
+    const bookings = await getCustomerEventBookings(
+      eventId,
+      req.user.userId,
+    );
 
     return res.status(200).json({
       success: true,
@@ -145,6 +140,43 @@ export async function getEventBookingsController(
   } catch (error) {
     if (error instanceof Error) {
       return res.status(404).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong",
+    });
+  }
+}
+
+export async function getMyBookingsController(
+  req: AuthenticatedRequest,
+  res: Response,
+) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    const bookings = await getCustomerBookings(
+      req.user.userId,
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        bookings,
+      },
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      return res.status(400).json({
         success: false,
         message: error.message,
       });
@@ -208,32 +240,24 @@ export async function updateVendorBookingStatusController(
 
     const bookingId = Number(req.params.id);
 
-    if (
-      !Number.isInteger(bookingId) ||
-      bookingId <= 0
-    ) {
+    if (!Number.isInteger(bookingId) || bookingId <= 0) {
       return res.status(400).json({
         success: false,
         message: "Invalid booking ID",
       });
     }
 
-    const input =
-      updateBookingStatusSchema.parse(
-        req.body,
-      );
+    const input = updateBookingStatusSchema.parse(req.body);
 
-    const booking =
-      await updateVendorBookingStatus(
-        req.user.userId,
-        bookingId,
-        input,
-      );
+    const booking = await updateVendorBookingStatus(
+      req.user.userId,
+      bookingId,
+      input,
+    );
 
     return res.status(200).json({
       success: true,
-      message:
-        "Booking status updated successfully",
+      message: "Booking status updated successfully",
       data: {
         booking,
       },
@@ -267,26 +291,69 @@ export async function moveBookingToPaymentPendingController(
 
     const bookingId = Number(req.params.id);
 
-    if (
-      !Number.isInteger(bookingId) ||
-      bookingId <= 0
-    ) {
+    if (!Number.isInteger(bookingId) || bookingId <= 0) {
       return res.status(400).json({
         success: false,
         message: "Invalid booking ID",
       });
     }
 
-    const booking =
-      await moveBookingToPaymentPending(
-        req.user.userId,
-        bookingId,
-      );
+    const booking = await moveBookingToPaymentPending(
+      req.user.userId,
+      bookingId,
+    );
 
     return res.status(200).json({
       success: true,
-      message:
-        "Booking is ready for payment",
+      message: "Booking is ready for payment",
+      data: {
+        booking,
+      },
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong",
+    });
+  }
+}
+
+export async function cancelCustomerBookingController(
+  req: AuthenticatedRequest,
+  res: Response,
+) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    const bookingId = Number(req.params.id);
+
+    if (!Number.isInteger(bookingId) || bookingId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking ID",
+      });
+    }
+
+    const booking = await cancelCustomerBooking(
+      req.user.userId,
+      bookingId,
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Booking cancelled successfully",
       data: {
         booking,
       },

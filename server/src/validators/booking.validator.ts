@@ -1,10 +1,12 @@
+
 import { z } from "zod";
 
 export const createBookingSchema = z
   .strictObject({
     eventId: z.number().int().positive(),
     vendorId: z.number().int().positive(),
-    serviceId: z.number().int().positive(),
+    serviceId: z.number().int().positive().optional(),
+    packageId: z.number().int().positive().optional(),
     eventDate: z.coerce.date().optional(),
     startTime: z.coerce.date().optional(),
     endTime: z.coerce.date().optional(),
@@ -12,6 +14,17 @@ export const createBookingSchema = z
     notes: z.string().max(2000).optional(),
   })
   .superRefine((data, ctx) => {
+    const hasServiceId = data.serviceId !== undefined;
+    const hasPackageId = data.packageId !== undefined;
+
+    if (hasServiceId === hasPackageId) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["serviceId"],
+        message: "Provide either serviceId or packageId, but not both",
+      });
+    }
+
     if (data.eventDate) {
       const now = new Date();
 

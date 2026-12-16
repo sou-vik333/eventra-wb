@@ -16,6 +16,8 @@ import mediaRoutes from "./routes/media.routes.js";
 import bookingRoutes from "./routes/booking.routes.js";
 import eventTaskRoutes from "./routes/event-task.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
+import aiRoutes from "./routes/ai.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 
 const app = express();
 
@@ -58,5 +60,7 @@ app.use(
   "/api/v1/vendor-discovery",
   vendorDiscoveryRoutes,
 );
+app.use("/api/v1/ai", aiRoutes);
+app.use("/api/v1/admin", adminRoutes);
 
 export default app;

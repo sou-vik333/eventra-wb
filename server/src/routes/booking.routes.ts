@@ -4,9 +4,11 @@ import {
   createBookingController,
   getBookingController,
   getEventBookingsController,
+  getMyBookingsController,
   getVendorBookingsController,
   updateVendorBookingStatusController,
   moveBookingToPaymentPendingController,
+  cancelCustomerBookingController,
 } from "../controllers/booking.controller.js";
 
 import { authenticate } from "../middleware/auth.middleware.js";
@@ -29,6 +31,13 @@ router.get(
 );
 
 router.get(
+  "/me",
+  authenticate,
+  authorize("CUSTOMER"),
+  getMyBookingsController,
+);
+
+router.get(
   "/event/:eventId",
   authenticate,
   authorize("CUSTOMER"),
@@ -40,6 +49,13 @@ router.post(
   authenticate,
   authorize("CUSTOMER"),
   moveBookingToPaymentPendingController,
+);
+
+router.post(
+  "/:id/cancel",
+  authenticate,
+  authorize("CUSTOMER"),
+  cancelCustomerBookingController,
 );
 
 router.get(

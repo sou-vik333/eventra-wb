@@ -29,16 +29,19 @@ export async function getEventBookings(
 
   return response.data;
 }
+
 export type CreateBookingInput = {
   eventId: number;
   vendorId: number;
-  serviceId: number;
+  serviceId?: number;
+  packageId?: number;
   eventDate?: string;
   startTime?: string;
   endTime?: string;
   quantity?: number;
   notes?: string;
 };
+
 export async function createBooking(
   data: CreateBookingInput,
 ) {
@@ -52,6 +55,7 @@ export async function createBooking(
 
   return response.data;
 }
+
 export async function getBooking(
   bookingId: number,
 ) {
@@ -64,6 +68,7 @@ export async function getBooking(
 
   return response.data;
 }
+
 export async function getVendorBookings() {
   const response = await axios.get(
     `${API_BASE_URL}/bookings/vendor/me`,
@@ -74,6 +79,7 @@ export async function getVendorBookings() {
 
   return response.data;
 }
+
 export type UpdateBookingStatusInput = {
   status:
     | "ACCEPTED"
@@ -99,11 +105,37 @@ export async function updateVendorBookingStatus(
 
   return response.data;
 }
+
 export async function moveBookingToPaymentPending(
   bookingId: number,
 ) {
   const response = await axios.post(
     `${API_BASE_URL}/bookings/${bookingId}/payment-pending`,
+    {},
+    {
+      headers: getAuthHeaders(),
+    },
+  );
+
+  return response.data;
+}
+
+export async function getMyBookings() {
+  const response = await axios.get(
+    `${API_BASE_URL}/bookings/me`,
+    {
+      headers: getAuthHeaders(),
+    },
+  );
+
+  return response.data;
+}
+
+export async function cancelCustomerBooking(
+  bookingId: number,
+) {
+  const response = await axios.post(
+    `${API_BASE_URL}/bookings/${bookingId}/cancel`,
     {},
     {
       headers: getAuthHeaders(),

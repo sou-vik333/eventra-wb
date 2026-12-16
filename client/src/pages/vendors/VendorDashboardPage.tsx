@@ -11,7 +11,9 @@ type Booking = {
   status: string;
   totalAmount: number | string;
   eventDate?: string | null;
-  serviceId: number;
+  serviceId?: number | null;
+  packageId?: number | null;
+  packageNameSnapshot?: string | null;
   quantity: number;
 };
 
@@ -287,7 +289,10 @@ function VendorDashboardPage() {
                   </p>
 
                   <p className="mt-1 text-sm text-gray-500">
-                    Service #{booking.serviceId}
+                    {booking.packageId != null
+                      ? booking.packageNameSnapshot ||
+                        `Package #${booking.packageId}`
+                      : `Service #${booking.serviceId ?? "N/A"}`}
                   </p>
 
                   <p className="mt-1 text-sm text-gray-500">

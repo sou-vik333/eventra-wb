@@ -166,75 +166,105 @@ function PackagesPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {packages.map((item) => (
-              <article
-                key={item.package.id}
-                className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:shadow-md"
-              >
-                <p className="text-xs font-semibold uppercase tracking-wide text-purple-600">
-                  Event Package
-                </p>
+          <>
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-gray-900">
+                Available Packages
+              </h2>
 
-                <h2 className="mt-2 text-xl font-bold text-gray-900">
-                  {item.package.name}
-                </h2>
+              <span className="text-sm text-gray-500">
+                {packages.length} packages found
+              </span>
+            </div>
 
-                <p className="mt-3 min-h-12 text-sm leading-6 text-gray-600">
-                  {item.package.description ||
-                    "No description provided."}
-                </p>
-
-                <div className="mt-5 rounded-xl bg-purple-50 p-4">
-                  <p className="text-xs font-medium uppercase tracking-wide text-purple-700">
-                    Package Price
-                  </p>
-
-                  <p className="mt-1 text-2xl font-bold text-gray-900">
-                    {formatPrice(item.package.price)}
-                  </p>
-                </div>
-
-                <div className="mt-5">
-                  <h3 className="font-semibold text-gray-900">
-                    Included Services ({item.services.length})
-                  </h3>
-
-                  {item.services.length === 0 ? (
-                    <p className="mt-2 text-sm text-gray-500">
-                      No services listed.
-                    </p>
-                  ) : (
-                    <ul className="mt-3 space-y-2">
-                      {item.services.map((service) => (
-                        <li
-                          key={`${service.packageId}-${service.serviceId}`}
-                          className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 px-3 py-3 text-sm"
-                        >
-                          <span className="text-gray-700">
-                            {serviceNames[service.serviceId] ??
-                              `Service #${service.serviceId}`}
-                          </span>
-
-                          <span className="shrink-0 font-medium text-gray-900">
-                            Qty: {service.quantity}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                <Link
-                  to={`/vendors/${item.package.vendorId}`}
-                  state={{ from: "/packages" }}
-                  className="mt-6 inline-block w-full rounded-lg border border-purple-200 px-4 py-3 text-center text-sm font-semibold text-purple-700 transition hover:bg-purple-50"
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {packages.map((item) => (
+                <article
+                  key={item.package.id}
+                  className="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                 >
-                  View Vendor
-                </Link>
-              </article>
-            ))}
-          </div>
+                  <div className="flex-1">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-purple-600">
+                      Event Package
+                    </p>
+
+                    <h2 className="mt-2 text-xl font-bold text-gray-900">
+                      {item.package.name}
+                    </h2>
+
+                    <p className="mt-3 min-h-12 text-sm leading-6 text-gray-600">
+                      {item.package.description ||
+                        "No description provided."}
+                    </p>
+
+                    <div className="mt-5 rounded-xl bg-purple-50 p-4">
+                      <p className="text-xs font-medium uppercase tracking-wide text-purple-700">
+                        Package Price
+                      </p>
+
+                      <p className="mt-1 text-2xl font-bold text-gray-900">
+                        {formatPrice(item.package.price)}
+                      </p>
+                    </div>
+
+                    <div className="mt-5">
+                      <h3 className="font-semibold text-gray-900">
+                        Included Services ({item.services.length})
+                      </h3>
+
+                      {item.services.length === 0 ? (
+                        <p className="mt-2 text-sm text-gray-500">
+                          No services listed.
+                        </p>
+                      ) : (
+                        <ul className="mt-3 space-y-2">
+                          {item.services.map((service) => (
+                            <li
+                              key={`${service.packageId}-${service.serviceId}`}
+                              className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 px-3 py-3 text-sm"
+                            >
+                              <span className="text-gray-700">
+                                {serviceNames[service.serviceId] ??
+                                  `Service #${service.serviceId}`}
+                              </span>
+
+                              <span className="shrink-0 font-medium text-gray-900">
+                                Qty: {service.quantity}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-6 space-y-3">
+                    <Link
+                      to={`/packages/${item.package.id}`}
+                      className="block w-full rounded-lg bg-purple-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-purple-700"
+                    >
+                      View Package Details
+                    </Link>
+
+                    <Link
+                      to={`/bookings/package/create?packageId=${item.package.id}`}
+                      className="block w-full rounded-lg border border-purple-200 px-4 py-3 text-center text-sm font-semibold text-purple-700 transition hover:bg-purple-50"
+                    >
+                      Book Package
+                    </Link>
+
+                    <Link
+                      to={`/vendors/${item.package.vendorId}`}
+                      state={{ from: "/packages" }}
+                      className="block w-full rounded-lg border border-gray-200 px-4 py-3 text-center text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    >
+                      View Vendor
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </main>

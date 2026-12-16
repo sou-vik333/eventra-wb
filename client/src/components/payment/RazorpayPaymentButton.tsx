@@ -11,6 +11,7 @@ type RazorpayPaymentButtonProps = {
   amount: number;
   name?: string;
   description?: string;
+  onSuccess?: () => void | Promise<void>;
 };
 
 type RazorpaySuccessResponse = {
@@ -24,6 +25,7 @@ function RazorpayPaymentButton({
   amount,
   name = "Eventra WB",
   description = "Eventra WB Event Service Booking",
+  onSuccess,
 }: RazorpayPaymentButtonProps) {
   const { Razorpay } = useRazorpay();
 
@@ -77,6 +79,10 @@ function RazorpayPaymentButton({
             setSuccess(
               "Payment successful and booking confirmed.",
             );
+
+            if (onSuccess) {
+              await onSuccess();
+            }
           } catch (verificationError) {
             if (
               verificationError instanceof Error

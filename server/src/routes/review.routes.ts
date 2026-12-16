@@ -3,6 +3,7 @@ import { Router } from "express";
 import {
   createReviewController,
   deleteReviewController,
+  getMyCustomerReviewsController,
   getMyVendorReviewsController,
   getVendorReviewsController,
   updateReviewController,
@@ -18,6 +19,13 @@ router.post(
   authenticate,
   authorize("CUSTOMER"),
   createReviewController,
+);
+
+router.get(
+  "/me",
+  authenticate,
+  authorize("CUSTOMER"),
+  getMyCustomerReviewsController,
 );
 
 router.get(

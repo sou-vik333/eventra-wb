@@ -16,6 +16,14 @@ export async function findReviewByBookingId(
   });
 }
 
+export async function getReviewsByUserId(
+  userId: number,
+) {
+  return Review.where({
+    userId,
+  }).all();
+}
+
 export async function getReviewsByVendorId(
   vendorId: number,
 ) {

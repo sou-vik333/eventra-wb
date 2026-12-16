@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Route,
@@ -12,6 +11,9 @@ import LoginPage from "../pages/auth/LoginPage";
 
 import PaymentTestPage from "../pages/bookings/PaymentTestPage";
 import CreateBookingPage from "../pages/bookings/CreateBookingPage";
+import PackageBookingPage from "../pages/bookings/PackageBookingPage";
+import BookingDetailsPage from "../pages/bookings/BookingDetailsPage";
+import MyBookingsPage from "../pages/bookings/MyBookingsPage";
 
 import MyEventsPage from "../pages/events/MyEventsPage";
 import CreateEventPage from "../pages/events/CreateEventPage";
@@ -29,6 +31,9 @@ import VendorProfilePage from "../pages/vendors/VendorProfilePage";
 import VendorReviewsPage from "../pages/vendors/VendorReviewsPage";
 import VendorPackagesPage from "../pages/vendors/VendorPackagesPage";
 
+import AIPlannerPage from "../pages/customers/AIPlannerPage";
+import AdminDashboardPage from "../pages/admin/AdminDashboardPage";
+
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -42,6 +47,16 @@ function AppRoutes() {
           <Route
             path="/login"
             element={<LoginPage />}
+          />
+
+          <Route
+            path="/ai-planner"
+            element={<AIPlannerPage />}
+          />
+
+          <Route
+            path="/admin"
+            element={<AdminDashboardPage />}
           />
 
           <Route
@@ -115,8 +130,23 @@ function AppRoutes() {
           />
 
           <Route
+            path="/bookings"
+            element={<MyBookingsPage />}
+          />
+
+          <Route
             path="/bookings/create"
             element={<CreateBookingPage />}
+          />
+
+          <Route
+            path="/bookings/package/create"
+            element={<PackageBookingPage />}
+          />
+
+          <Route
+            path="/bookings/:id"
+            element={<BookingDetailsPage />}
           />
         </Route>
       </Routes>

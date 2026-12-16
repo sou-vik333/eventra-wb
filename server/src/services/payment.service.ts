@@ -5,12 +5,10 @@ import {
   findPaymentById,
   updatePayment,
   getTransactionsByPaymentId,
-  updateTransactionStatus,
 } from "../repositories/payment.repository.js";
 
 import {
   findBookingForCustomer,
-  updateBookingStatus,
 } from "../repositories/booking.repository.js";
 
 import type {
@@ -26,6 +24,10 @@ import {
 import {
   verifyRazorpaySignature,
 } from "./razorpay.verification.service.js";
+
+import {
+  processRazorpayPaymentCaptured,
+} from "./razorpay.webhook.payment.service.js";
 
 type PaymentMethod =
   | "RAZORPAY"
@@ -210,6 +212,7 @@ export async function getCustomerPayment(
 
   return payment;
 }
+
 export async function getCustomerPaymentByBookingId(
   userId: number,
   bookingId: number,
@@ -225,8 +228,7 @@ export async function getCustomerPaymentByBookingId(
     );
   }
 
-  const payment =
-    await findPaymentByBookingId(bookingId);
+  const payment = await findPaymentByBookingId(bookingId);
 
   if (!payment) {
     throw new Error(
@@ -236,6 +238,7 @@ export async function getCustomerPaymentByBookingId(
 
   return payment;
 }
+
 export async function getCustomerPaymentTransactions(
   userId: number,
   paymentId: number,
@@ -308,34 +311,60 @@ export async function createCustomerRazorpayOrder(
     );
   }
 
+  if (bookingData.booking.status !== "PAYMENT_PENDING") {
+    throw new Error(
+      "Razorpay order can only be created when booking is in PAYMENT_PENDING status",
+    );
+  }
+
   if (
     payment.status !== "PENDING" &&
-    payment.status !== "PROCESSING"
+    payment.status !== "PROCESSING" &&
+    payment.status !== "FAILED"
   ) {
     throw new Error(
       "Razorpay order cannot be created for this payment status",
     );
   }
 
-  if (payment.razorpayOrderId) {
-    const existingOrder =
-      await fetchRazorpayOrder(
-        payment.razorpayOrderId,
-      );
+  let activePayment = payment;
+
+  if (payment.status === "FAILED") {
+    validatePaymentStatusTransition(
+      payment.status,
+      "PENDING",
+    );
+
+    const resetPayment = await updatePayment(
+      payment.id,
+      {
+        status: "PENDING",
+      },
+    );
+
+    if (resetPayment) {
+      activePayment = resetPayment;
+    }
+  }
+
+  if (activePayment.razorpayOrderId) {
+    const existingOrder = await fetchRazorpayOrder(
+      activePayment.razorpayOrderId,
+    );
 
     return {
-      payment,
+      payment: activePayment,
       order: existingOrder,
     };
   }
 
-  const amount = Number(payment.amount);
+  const amount = Number(activePayment.amount);
 
   if (!Number.isFinite(amount) || amount <= 0) {
     throw new Error("Invalid payment amount");
   }
 
-  const receipt = `eventra_payment_${payment.id}`;
+  const receipt = `eventra_payment_${activePayment.id}`;
 
   const order = await createRazorpayOrder(
     amount,
@@ -343,7 +372,7 @@ export async function createCustomerRazorpayOrder(
   );
 
   const updatedPayment = await updatePayment(
-    payment.id,
+    activePayment.id,
     {
       razorpayOrderId: order.id,
     },
@@ -388,16 +417,11 @@ export async function verifyCustomerRazorpayPayment(
   }
 
   if (
-    payment.razorpayOrderId !==
-    data.razorpayOrderId
+    payment.razorpayOrderId !== data.razorpayOrderId
   ) {
     throw new Error(
       "Razorpay order ID does not match the payment",
     );
-  }
-
-  if (payment.status === "SUCCESS") {
-    throw new Error("Payment has already been completed");
   }
 
   if (payment.status === "REFUNDED") {
@@ -406,12 +430,20 @@ export async function verifyCustomerRazorpayPayment(
     );
   }
 
-  const isValidSignature =
-    verifyRazorpaySignature(
-      data.razorpayOrderId,
-      data.razorpayPaymentId,
-      data.razorpaySignature,
+  if (
+    payment.status === "SUCCESS" &&
+    payment.transactionId !== data.razorpayPaymentId
+  ) {
+    throw new Error(
+      "Payment has already been completed with another transaction",
     );
+  }
+
+  const isValidSignature = verifyRazorpaySignature(
+    data.razorpayOrderId,
+    data.razorpayPaymentId,
+    data.razorpaySignature,
+  );
 
   if (!isValidSignature) {
     throw new Error(
@@ -419,14 +451,12 @@ export async function verifyCustomerRazorpayPayment(
     );
   }
 
-  const razorpayPayment =
-    await fetchRazorpayPayment(
-      data.razorpayPaymentId,
-    );
+  const razorpayPayment = await fetchRazorpayPayment(
+    data.razorpayPaymentId,
+  );
 
   if (
-    razorpayPayment.order_id !==
-    data.razorpayOrderId
+    razorpayPayment.order_id !== data.razorpayOrderId
   ) {
     throw new Error(
       "Razorpay payment does not belong to this order",
@@ -439,13 +469,11 @@ export async function verifyCustomerRazorpayPayment(
     );
   }
 
-  const expectedAmount =
-    Math.round(Number(payment.amount) * 100);
+  const expectedAmount = Math.round(
+    Number(payment.amount) * 100,
+  );
 
-  if (
-    razorpayPayment.amount !==
-    expectedAmount
-  ) {
+  if (razorpayPayment.amount !== expectedAmount) {
     throw new Error(
       "Razorpay payment amount does not match the Eventra payment",
     );
@@ -457,67 +485,11 @@ export async function verifyCustomerRazorpayPayment(
     );
   }
 
-  const updatedPayment = await updatePayment(
-    payment.id,
-    {
-      status: "SUCCESS",
-      method: "RAZORPAY",
-      transactionId:
-        data.razorpayPaymentId,
-      paidAt: new Date(),
-    },
-  );
-
-  const transactions =
-    await getTransactionsByPaymentId(
-      payment.id,
-    );
-
-  const processingTransaction =
-    transactions.find(
-      (transaction) =>
-        transaction.status === "PROCESSING",
-    );
-
-  let transaction;
-
-  if (processingTransaction) {
-    transaction =
-      await updateTransactionStatus(
-        processingTransaction.id,
-        {
-          status: "SUCCESS",
-          gatewayId:
-            data.razorpayPaymentId,
-          metadata: JSON.stringify({
-            razorpayOrderId:
-              data.razorpayOrderId,
-          }),
-        },
-      );
-  } else {
-    transaction =
-      await createTransaction({
-        paymentId: payment.id,
-        gateway: "RAZORPAY",
-        gatewayId:
-          data.razorpayPaymentId,
-        amount: Number(payment.amount),
-        status: "SUCCESS",
-        metadata: JSON.stringify({
-          razorpayOrderId:
-            data.razorpayOrderId,
-        }),
-      });
-  }
-
-  await updateBookingStatus(
-    payment.bookingId,
-    "CONFIRMED",
-  );
-
-  return {
-    payment: updatedPayment,
-    transaction,
-  };
+  return processRazorpayPaymentCaptured({
+    id: razorpayPayment.id,
+    order_id: razorpayPayment.order_id,
+    amount: razorpayPayment.amount,
+    currency: razorpayPayment.currency,
+    status: razorpayPayment.status,
+  });
 }

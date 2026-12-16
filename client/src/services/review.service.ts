@@ -17,29 +17,26 @@ function getAuthHeaders() {
   };
 }
 
-export async function getVendorReviews(
-  vendorId: number,
-) {
-  const response = await axios.get(
-    `${API_BASE_URL}/reviews/vendor/${vendorId}`,
-  );
-
-  return response.data;
-}
-export async function getMyVendorReviews() {
-  const response = await axios.get(
-    `${API_BASE_URL}/reviews/vendor/me`,
-    {
-      headers: getAuthHeaders(),
-    },
-  );
-
-  return response.data;
-}
+export type ReviewItem = {
+  id: number;
+  userId: number;
+  vendorId: number;
+  bookingId: number;
+  rating: number;
+  comment: string | null;
+  status: "PENDING" | "PUBLISHED" | "HIDDEN" | "REJECTED";
+  createdAt?: string;
+  updatedAt?: string;
+};
 
 export type CreateReviewInput = {
   bookingId: number;
   rating: number;
+  comment?: string;
+};
+
+export type UpdateReviewInput = {
+  rating?: number;
   comment?: string;
 };
 
@@ -57,10 +54,37 @@ export async function createReview(
   return response.data;
 }
 
-export type UpdateReviewInput = {
-  rating?: number;
-  comment?: string;
-};
+export async function getMyCustomerReviews() {
+  const response = await axios.get(
+    `${API_BASE_URL}/reviews/me`,
+    {
+      headers: getAuthHeaders(),
+    },
+  );
+
+  return response.data;
+}
+
+export async function getVendorReviews(
+  vendorId: number,
+) {
+  const response = await axios.get(
+    `${API_BASE_URL}/reviews/vendor/${vendorId}`,
+  );
+
+  return response.data;
+}
+
+export async function getMyVendorReviews() {
+  const response = await axios.get(
+    `${API_BASE_URL}/reviews/vendor/me`,
+    {
+      headers: getAuthHeaders(),
+    },
+  );
+
+  return response.data;
+}
 
 export async function updateReview(
   reviewId: number,

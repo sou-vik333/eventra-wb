@@ -303,21 +303,23 @@ function PackageDetailsPage() {
 
             <div className="rounded-2xl border bg-white p-6 shadow-sm">
               <h2 className="text-lg font-bold text-gray-900">
-                Interested in this package?
+                Ready to book this package?
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-gray-600">
-                Contact the vendor to discuss your event requirements.
+                Select your event, provide the booking details and confirm your package booking.
               </p>
 
               <button
                 type="button"
                 onClick={() =>
-                  navigate(`/vendors/${currentPackage.vendorId}`)
+                  navigate(
+                    `/bookings/package/create?packageId=${currentPackage.id}`,
+                  )
                 }
                 className="mt-5 w-full rounded-lg bg-purple-600 px-4 py-3 text-sm font-semibold text-white hover:bg-purple-700"
               >
-                Enquire About Package
+                Book This Package
               </button>
             </div>
           </aside>

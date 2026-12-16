@@ -4,6 +4,7 @@ import {
   findReviewByBookingId,
   findReviewById,
   getPublishedReviewsByVendorId,
+  getReviewsByUserId,
   getReviewsByVendorId,
   updateReview,
 } from "../repositories/review.repository.js";
@@ -25,10 +26,6 @@ export async function createCustomerReview(
   userId: number,
   data: CreateReviewInput,
 ) {
-  /*
-   * Step 1:
-   * Check whether this booking has already been reviewed.
-   */
   const existingReview =
     await findReviewByBookingId(data.bookingId);
 
@@ -38,19 +35,6 @@ export async function createCustomerReview(
     );
   }
 
-  /*
-   * Step 2:
-   * Find the booking and verify that it belongs
-   * to the currently authenticated customer.
-   *
-   * Booking ownership is determined through:
-   *
-   * Booking
-   *    ↓ eventId
-   * Event
-   *    ↓ userId
-   * Customer
-   */
   const bookingData = await findBookingForCustomer(
     data.bookingId,
     userId,
@@ -64,23 +48,12 @@ export async function createCustomerReview(
 
   const { booking } = bookingData;
 
-  /*
-   * Step 3:
-   * Reviews are allowed only after the booking
-   * has been completed.
-   */
   if (booking.status !== "COMPLETED") {
     throw new Error(
       "You can only review a completed booking",
     );
   }
 
-  /*
-   * Step 4:
-   * The vendorId is taken directly from the booking.
-   *
-   * The frontend does NOT provide vendorId.
-   */
   return createReview({
     userId,
     vendorId: booking.vendorId,
@@ -91,26 +64,18 @@ export async function createCustomerReview(
   });
 }
 
+export async function listCustomerReviews(
+  userId: number,
+) {
+  return getReviewsByUserId(userId);
+}
 
-/*
- * Get only published reviews for a public vendor profile.
- */
 export async function listVendorReviews(
   vendorId: number,
 ) {
   return getPublishedReviewsByVendorId(vendorId);
 }
 
-
-/*
- * Get all reviews belonging to the authenticated vendor.
- *
- * This can include:
- * PENDING
- * PUBLISHED
- * HIDDEN
- * REJECTED
- */
 export async function listAllVendorReviews(
   userId: number,
 ) {
@@ -123,14 +88,6 @@ export async function listAllVendorReviews(
   return getReviewsByVendorId(vendor.id);
 }
 
-
-/*
- * Customer updates their own review.
- *
- * Whenever a published review is edited,
- * its status is reset to PENDING so that
- * it can be moderated again.
- */
 export async function updateCustomerReview(
   userId: number,
   reviewId: number,
@@ -142,10 +99,6 @@ export async function updateCustomerReview(
     throw new Error("Review not found");
   }
 
-  /*
-   * Make sure the review belongs to
-   * the authenticated customer.
-   */
   if (review.userId !== userId) {
     throw new Error(
       "You do not have permission to modify this review",
@@ -158,10 +111,6 @@ export async function updateCustomerReview(
   });
 }
 
-
-/*
- * Customer deletes their own review.
- */
 export async function deleteCustomerReview(
   userId: number,
   reviewId: number,
@@ -172,10 +121,6 @@ export async function deleteCustomerReview(
     throw new Error("Review not found");
   }
 
-  /*
-   * Make sure the review belongs to
-   * the authenticated customer.
-   */
   if (review.userId !== userId) {
     throw new Error(
       "You do not have permission to delete this review",

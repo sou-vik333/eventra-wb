@@ -1,3 +1,4 @@
+
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../prisma/db.js";
 
@@ -60,6 +61,16 @@ export async function getBookingsByEventId(eventId: number) {
   return Booking.where({ eventId }).all();
 }
 
+export async function getBookingsByCustomerId(userId: number) {
+  const events = await Event.where({ userId }).all();
+
+  const bookingGroups = await Promise.all(
+    events.map((event) => getBookingsByEventId(event.id)),
+  );
+
+  return bookingGroups.flat();
+}
+
 export async function getBookingsByVendorId(vendorId: number) {
   return Booking.where({ vendorId }).all();
 }
@@ -71,7 +82,10 @@ export async function getBookingsByServiceId(serviceId: number) {
 export async function createBooking(data: {
   eventId: number;
   vendorId: number;
-  serviceId: number;
+  serviceId?: number | null;
+  packageId?: number | null;
+  packageNameSnapshot?: string | null;
+  packageServicesSnapshot?: string | null;
   bookingDate?: Date;
   eventDate?: Date | null;
   startTime?: Date | null;
@@ -83,7 +97,10 @@ export async function createBooking(data: {
   return Booking.create({
     eventId: data.eventId,
     vendorId: data.vendorId,
-    serviceId: data.serviceId,
+    serviceId: data.serviceId ?? null,
+    packageId: data.packageId ?? null,
+    packageNameSnapshot: data.packageNameSnapshot ?? null,
+    packageServicesSnapshot: data.packageServicesSnapshot ?? null,
     bookingDate: data.bookingDate
       ? toTemporalInstant(data.bookingDate)
       : Temporal.Now.instant(),
@@ -114,8 +131,9 @@ export async function updateBookingStatus(
     | "IN_PROGRESS"
     | "COMPLETED"
     | "CANCELLED",
+  orm: typeof db.orm = db.orm,
 ) {
-  return Booking.where({ id }).update({
+  return orm.public.Booking.where({ id }).update({
     status,
   });
 }
