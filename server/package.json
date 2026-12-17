@@ -21,10 +21,15 @@
     "@google/genai": "^3.6.1",
     "@js-temporal/polyfill": "^0.5.1",
     "@prisma/orm-postgres": "^8.0.0-rc.8",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/morgan": "^1.9.10",
+    "@types/node": "^26.6.12",
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "jsonwebtoken": "^9.0.3",
     "razorpay": "^2.9.8",
+    "typescript": "5.9.3",
     "zod": "^4.5.4"
   },
   "devDependencies": {
