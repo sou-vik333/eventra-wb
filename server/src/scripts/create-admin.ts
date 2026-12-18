@@ -12,10 +12,11 @@ async function main() {
 
   if (existing) {
     await User.where({ id: existing.id }).update({
+      passwordHash,
       role: "ADMIN",
       isActive: true,
     });
-    console.log(`Promoted ${email} to ADMIN`);
+    console.log(`Updated ADMIN user and reset password for ${email}`);
   } else {
     await User.create({
       email,
