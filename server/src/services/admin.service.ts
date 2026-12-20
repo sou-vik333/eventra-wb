@@ -32,12 +32,28 @@ export async function getAdminOverviewStats() {
       getAllEventsForAdmin(),
     ]);
 
-  const totalRevenue = payments
+  const paymentRevenue = payments
     .filter((payment) => payment.status === "SUCCESS")
     .reduce(
       (sum, payment) => sum + Number(payment.amount ?? 0),
       0,
     );
+
+  const totalRevenue =
+    paymentRevenue > 0
+      ? paymentRevenue
+      : bookings
+          .filter(
+            (booking) =>
+              booking.status === "CONFIRMED" ||
+              booking.status === "IN_PROGRESS" ||
+              booking.status === "COMPLETED",
+          )
+          .reduce(
+            (sum, booking) =>
+              sum + Number(booking.totalAmount ?? 0),
+            0,
+          );
 
   const pendingVendors = vendors.filter(
     (vendor) => vendor.status === "PENDING",
