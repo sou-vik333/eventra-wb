@@ -260,7 +260,18 @@ async function buildCatalogFallbackPlan(
 
   for (const pkg of packages.slice(0, 2)) {
     const vendorId = Number(pkg.vendorId ?? 0);
-    const packageId = Number(pkg.id ?? 0);
+    const packageId = Number(pkg.packageId ?? pkg.id ?? 0);
+    const locations = Array.isArray(pkg.locations)
+      ? (pkg.locations as Array<{
+          city?: string | null;
+          district?: string;
+        }>)
+      : [];
+    const locLabel =
+      locations[0]?.city ??
+      locations[0]?.district ??
+      cityLabel;
+
     if (vendorId > 0 && packageId > 0) {
       recommendedVendors.push({
         vendorId,
@@ -269,17 +280,30 @@ async function buildCatalogFallbackPlan(
         ),
         packageId,
         serviceId: null,
-        itemName: String(pkg.name ?? "Event Package"),
+        itemName: String(
+          pkg.packageName ?? pkg.name ?? "Event Package",
+        ),
         estimatedPrice: Number(pkg.price ?? 0),
         score: 91,
-        reason: `Curated package in ${String(pkg.city ?? cityLabel)} matching your ${eventLabel.toLowerCase()} requirements.`,
+        reason: `Curated package in ${locLabel} matching your ${eventLabel.toLowerCase()} requirements.`,
       });
     }
   }
 
   for (const svc of services.slice(0, 4)) {
     const vendorId = Number(svc.vendorId ?? 0);
-    const serviceId = Number(svc.id ?? 0);
+    const serviceId = Number(svc.serviceId ?? svc.id ?? 0);
+    const locations = Array.isArray(svc.locations)
+      ? (svc.locations as Array<{
+          city?: string | null;
+          district?: string;
+        }>)
+      : [];
+    const locLabel =
+      locations[0]?.city ??
+      locations[0]?.district ??
+      cityLabel;
+
     if (vendorId > 0 && serviceId > 0) {
       recommendedVendors.push({
         vendorId,
@@ -288,10 +312,12 @@ async function buildCatalogFallbackPlan(
         ),
         serviceId,
         packageId: null,
-        itemName: String(svc.name ?? "Event Service"),
+        itemName: String(
+          svc.serviceName ?? svc.name ?? "Event Service",
+        ),
         estimatedPrice: Number(svc.basePrice ?? 0),
         score: 88,
-        reason: `Verified ${String(svc.category ?? "event")} specialist serving ${String(svc.city ?? cityLabel)}.`,
+        reason: `Verified ${String(svc.category ?? "event")} specialist serving ${locLabel}.`,
       });
     }
   }
