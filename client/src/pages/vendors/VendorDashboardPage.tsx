@@ -24,6 +24,24 @@ type Review = {
   status: string;
 };
 
+function getBookingStatusBadge(status: string) {
+  switch (status) {
+    case "COMPLETED":
+      return "bg-emerald-100 text-emerald-800";
+    case "CONFIRMED":
+      return "bg-blue-100 text-blue-800";
+    case "ACCEPTED":
+      return "bg-indigo-100 text-indigo-800";
+    case "PENDING":
+      return "bg-amber-100 text-amber-800";
+    case "REJECTED":
+    case "CANCELLED":
+      return "bg-red-100 text-red-800";
+    default:
+      return "bg-gray-100 text-gray-700";
+  }
+}
+
 function VendorDashboardPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -244,14 +262,13 @@ function VendorDashboardPage() {
           </p>
 
           <p className="mt-2 text-2xl font-bold text-gray-900">
-            ₹
-            {totalRevenue.toLocaleString("en-IN")}
+            ₹{totalRevenue.toLocaleString("en-IN")}
           </p>
         </div>
       </section>
 
-      <section className="mt-8 rounded-xl border bg-white p-6 shadow-sm">
-        <div className="flex items-center justify-between">
+      <section className="mt-8 overflow-hidden rounded-xl border bg-white p-6 shadow-sm">
+        <div className="flex items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-gray-900">
               Recent Bookings
@@ -264,7 +281,7 @@ function VendorDashboardPage() {
 
           <Link
             to="/vendor/bookings"
-            className="text-sm font-medium text-purple-600 hover:underline"
+            className="shrink-0 text-sm font-medium text-purple-600 hover:underline"
           >
             View all
           </Link>
@@ -283,12 +300,12 @@ function VendorDashboardPage() {
                 key={booking.id}
                 className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="font-semibold text-gray-900">
                     Booking #{booking.id}
                   </p>
 
-                  <p className="mt-1 text-sm text-gray-500">
+                  <p className="mt-1 truncate text-sm text-gray-500">
                     {booking.packageId != null
                       ? booking.packageNameSnapshot ||
                         `Package #${booking.packageId}`
@@ -300,7 +317,7 @@ function VendorDashboardPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div className="flex shrink-0 flex-wrap items-center gap-3 sm:gap-4">
                   <p className="font-semibold text-gray-900">
                     ₹
                     {Number(
@@ -308,7 +325,11 @@ function VendorDashboardPage() {
                     ).toLocaleString("en-IN")}
                   </p>
 
-                  <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+                  <span
+                    className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${getBookingStatusBadge(
+                      booking.status,
+                    )}`}
+                  >
                     {booking.status}
                   </span>
                 </div>

@@ -455,6 +455,10 @@ function AdminDashboardPage() {
               {vendors.map((vendor) => {
                 const isBusy =
                   busyId === `vendor-${vendor.id}`;
+                const isAlreadyApproved =
+                  vendor.status === "ACTIVE" &&
+                  vendor.isVerified;
+
                 return (
                   <div
                     key={vendor.id}
@@ -495,50 +499,56 @@ function AdminDashboardPage() {
                     </div>
 
                     <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          void handleVendorGovernance(
-                            vendor.id,
-                            "ACTIVE",
-                            true,
-                          )
-                        }
-                        className="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-                      >
-                        Approve & Verify
-                      </button>
+                      {!isAlreadyApproved && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() =>
+                            void handleVendorGovernance(
+                              vendor.id,
+                              "ACTIVE",
+                              true,
+                            )
+                          }
+                          className="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                        >
+                          Approve & Verify
+                        </button>
+                      )}
 
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          void handleVendorGovernance(
-                            vendor.id,
-                            "SUSPENDED",
-                            false,
-                          )
-                        }
-                        className="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-medium text-white hover:bg-amber-600 disabled:opacity-50"
-                      >
-                        Suspend
-                      </button>
+                      {vendor.status !== "SUSPENDED" && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() =>
+                            void handleVendorGovernance(
+                              vendor.id,
+                              "SUSPENDED",
+                              false,
+                            )
+                          }
+                          className="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-medium text-white hover:bg-amber-600 disabled:opacity-50"
+                        >
+                          Suspend
+                        </button>
+                      )}
 
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          void handleVendorGovernance(
-                            vendor.id,
-                            "REJECTED",
-                            false,
-                          )
-                        }
-                        className="rounded-lg bg-red-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
-                      >
-                        Reject
-                      </button>
+                      {vendor.status !== "REJECTED" && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() =>
+                            void handleVendorGovernance(
+                              vendor.id,
+                              "REJECTED",
+                              false,
+                            )
+                          }
+                          className="rounded-lg bg-red-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                        >
+                          Reject
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -594,47 +604,53 @@ function AdminDashboardPage() {
                     </div>
 
                     <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          void handleReviewModeration(
-                            review.id,
-                            "PUBLISHED",
-                          )
-                        }
-                        className="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-                      >
-                        Publish
-                      </button>
+                      {review.status !== "PUBLISHED" && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() =>
+                            void handleReviewModeration(
+                              review.id,
+                              "PUBLISHED",
+                            )
+                          }
+                          className="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                        >
+                          Publish
+                        </button>
+                      )}
 
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          void handleReviewModeration(
-                            review.id,
-                            "HIDDEN",
-                          )
-                        }
-                        className="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-                      >
-                        Hide
-                      </button>
+                      {review.status !== "HIDDEN" && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() =>
+                            void handleReviewModeration(
+                              review.id,
+                              "HIDDEN",
+                            )
+                          }
+                          className="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                        >
+                          Hide
+                        </button>
+                      )}
 
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          void handleReviewModeration(
-                            review.id,
-                            "REJECTED",
-                          )
-                        }
-                        className="rounded-lg bg-red-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
-                      >
-                        Reject
-                      </button>
+                      {review.status !== "REJECTED" && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() =>
+                            void handleReviewModeration(
+                              review.id,
+                              "REJECTED",
+                            )
+                          }
+                          className="rounded-lg bg-red-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                        >
+                          Reject
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
