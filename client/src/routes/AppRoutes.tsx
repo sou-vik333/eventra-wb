@@ -8,6 +8,7 @@ import MainLayout from "../layouts/MainLayout";
 
 import HomePage from "../pages/home/HomePage";
 import LoginPage from "../pages/auth/LoginPage";
+import RegisterPage from "../pages/auth/RegisterPage";
 
 import PaymentTestPage from "../pages/bookings/PaymentTestPage";
 import CreateBookingPage from "../pages/bookings/CreateBookingPage";
@@ -47,6 +48,10 @@ function AppRoutes() {
           <Route
             path="/login"
             element={<LoginPage />}
+          />
+          <Route
+            path="/register"
+            element={<RegisterPage />}
           />
 
           <Route
