@@ -16,30 +16,26 @@ import type {
 } from "../validators/auth.validator.js";
 
 export async function registerUser(input: RegisterInput) {
-  // Check whether email is already registered
   const existingUser = await findUserByEmail(input.email);
 
   if (existingUser) {
     throw new Error("Email is already registered");
   }
 
-  // Hash password
   const passwordHash = await bcrypt.hash(input.password, 12);
 
-  // Create user
-  // Public registration always creates a CUSTOMER.
-  // Users cannot choose VENDOR or ADMIN here.
+  const role = input.role === "VENDOR" ? "VENDOR" : "CUSTOMER";
+
   const user = await createUser({
     email: input.email,
     username: input.username ?? null,
     name: input.name ?? null,
     passwordHash,
     phone: input.phone ?? null,
-    role: "CUSTOMER",
+    role,
     isActive: true,
   });
 
-  // Generate JWT
   const payload: JwtPayload = {
     userId: user.id,
     role: user.role,
@@ -47,7 +43,6 @@ export async function registerUser(input: RegisterInput) {
 
   const token = generateToken(payload);
 
-  // Never return passwordHash
   return {
     user: {
       id: user.id,
@@ -63,19 +58,16 @@ export async function registerUser(input: RegisterInput) {
 }
 
 export async function loginUser(input: LoginInput) {
-  // Find user
   const user = await findUserByEmail(input.email);
 
   if (!user) {
     throw new Error("Invalid email or password");
   }
 
-  // Check account status
   if (!user.isActive) {
     throw new Error("Account is inactive");
   }
 
-  // Compare password
   const passwordMatches = await bcrypt.compare(
     input.password,
     user.passwordHash,
@@ -85,7 +77,6 @@ export async function loginUser(input: LoginInput) {
     throw new Error("Invalid email or password");
   }
 
-  // Generate JWT
   const payload: JwtPayload = {
     userId: user.id,
     role: user.role,
@@ -93,7 +84,6 @@ export async function loginUser(input: LoginInput) {
 
   const token = generateToken(payload);
 
-  // Never return passwordHash
   return {
     user: {
       id: user.id,

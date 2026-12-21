@@ -6,6 +6,7 @@ export const registerSchema = z.strictObject({
   name: z.string().min(2).max(100).optional(),
   password: z.string().min(6).max(100),
   phone: z.string().min(10).max(15).optional(),
+  role: z.enum(["CUSTOMER", "VENDOR"]).optional(),
 });
 
 export const loginSchema = z.object({

@@ -6,6 +6,8 @@ const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   "http://localhost:5000/api/v1";
 
+type AccountRole = "CUSTOMER" | "VENDOR";
+
 type RegisterResponse = {
   success: boolean;
   message: string;
@@ -26,6 +28,7 @@ type RegisterResponse = {
 function RegisterPage() {
   const navigate = useNavigate();
 
+  const [role, setRole] = useState<AccountRole>("CUSTOMER");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -71,11 +74,13 @@ function RegisterPage() {
     const payload: {
       email: string;
       password: string;
+      role: AccountRole;
       name?: string;
       phone?: string;
     } = {
       email: trimmedEmail,
       password,
+      role,
     };
 
     if (trimmedName) {
@@ -109,7 +114,11 @@ function RegisterPage() {
           "user",
           JSON.stringify(result.data.user),
         );
-        navigate("/");
+        navigate(
+          result.data.user.role === "VENDOR"
+            ? "/vendor/dashboard"
+            : "/",
+        );
       } else {
         navigate("/login");
       }
@@ -149,6 +158,39 @@ function RegisterPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <p className="mb-2 block text-sm font-medium">
+              I want to join as
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => setRole("CUSTOMER")}
+                className={`rounded-lg border px-4 py-3 text-sm font-medium transition ${
+                  role === "CUSTOMER"
+                    ? "border-purple-600 bg-purple-50 text-purple-700"
+                    : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                Customer
+              </button>
+
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => setRole("VENDOR")}
+                className={`rounded-lg border px-4 py-3 text-sm font-medium transition ${
+                  role === "VENDOR"
+                    ? "border-purple-600 bg-purple-50 text-purple-700"
+                    : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                Vendor
+              </button>
+            </div>
+          </div>
+
           <div>
             <label
               htmlFor="name"
